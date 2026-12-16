@@ -49,6 +49,9 @@ class JellyfinConnector implements MediaServerConnector {
 
     async getWatchHistory(limit = 50): Promise<WatchedItem[]> {
         const userId = this.cfg.userId;
+        if (!userId) {
+            throw new Error('Media server user ID is not configured — select a user in Settings');
+        }
         const res = await this.client.get(`/Users/${userId}/Items`, {
             params: {
                 SortBy: 'DatePlayed',
@@ -144,12 +147,22 @@ class PlexConnector implements MediaServerConnector {
                 });
                 const media = res.data?.MediaContainer?.Metadata || [];
                 for (const item of media) {
+                    // Plex exposes provider IDs as Guid entries like "tmdb://123"
+                    const guids: string[] = (item.Guid || []).map((g: { id: string }) => g.id);
+                    const tmdbGuid = guids.find((g) => g.startsWith('tmdb://'));
+                    const tvdbGuid = guids.find((g) => g.startsWith('tvdb://'));
+                    const imdbGuid = guids.find((g) => g.startsWith('imdb://'));
                     items.push({
                         title: item.title,
                         year: item.year,
                         mediaType: section.type === 'movie' ? 'movie' : 'series',
+                        tmdbId: tmdbGuid ? parseInt(tmdbGuid.slice('tmdb://'.length), 10) : undefined,
+                        tvdbId: tvdbGuid ? parseInt(tvdbGuid.slice('tvdb://'.length), 10) : undefined,
+                        imdbId: imdbGuid ? imdbGuid.slice('imdb://'.length) : undefined,
                         genres: item.Genre?.map((g: { tag: string }) => g.tag) || [],
                         lastPlayedDate: item.lastViewedAt ? new Date(item.lastViewedAt * 1000).toISOString() : undefined,
+                        playCount: item.viewCount as number | undefined,
+                        rating: item.userRating as number | undefined,
                         overview: item.summary,
                         posterUrl: item.thumb ? `${this.cfg.url}${item.thumb}?X-Plex-Token=${this.cfg.plexToken || this.cfg.apiKey}` : undefined,
                     });
@@ -200,6 +213,9 @@ class EmbyConnector implements MediaServerConnector {
 
     async getWatchHistory(limit = 50): Promise<WatchedItem[]> {
         const userId = this.cfg.userId;
+        if (!userId) {
+            throw new Error('Media server user ID is not configured — select a user in Settings');
+        }
         const res = await this.client.get(`/Users/${userId}/Items`, {
             params: {
                 SortBy: 'DatePlayed',
