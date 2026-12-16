@@ -37,6 +37,12 @@ export async function GET() {
                     apiKey: config.radarr.apiKey ? '••••' + config.radarr.apiKey.slice(-4) : '',
                     hasApiKey: !!config.radarr.apiKey,
                 },
+                seerr: {
+                    url: config.seerr.url,
+                    apiKey: config.seerr.apiKey ? '••••' + config.seerr.apiKey.slice(-4) : '',
+                    hasApiKey: !!config.seerr.apiKey,
+                    configured: !!(config.seerr.url && config.seerr.apiKey),
+                },
                 ai: {
                     enabled: config.ai.enabled,
                     providerUrl: config.ai.providerUrl,
