@@ -1,16 +1,16 @@
 services:
-  recomendarr:
+  recommendarr:
     build: .
-    container_name: recomendarr
+    container_name: recommendarr
     ports:
       - "3000:3000"
     environment:
-      # All configuration for recomendarr is handled via the web UI.
+      # All configuration for recommendarr is handled via the web UI.
       # The database stores these settings persistently.
-      - DATABASE_PATH=/app/data/recomendarr.db
+      - DATABASE_PATH=/app/data/recommendarr.db
     volumes:
-      - recomendarr-data:/app/data
+      - recommendarr-data:/app/data
     restart: unless-stopped
 
 volumes:
-  recomendarr-data:
+  recommendarr-data:

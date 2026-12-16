@@ -500,7 +500,7 @@ function HomeContent() {
                 <div className="brand-lockup">
                     <span className="brand-mark">R</span>
                     <div>
-                        <h1>Recomendarr</h1>
+                        <h1>Recommendarr</h1>
                         <p>Queue intelligence</p>
                     </div>
                 </div>

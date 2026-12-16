@@ -55,7 +55,7 @@ function hasConfiguredChannel() {
 
 function buildRunMessage(result: RunSummary, source: 'manual' | 'scheduled'): string {
     const lines = [
-        `Recomendarr ${source === 'scheduled' ? 'scheduled' : 'manual'} run finished`,
+        `Recommendarr ${source === 'scheduled' ? 'scheduled' : 'manual'} run finished`,
         `Watched items analyzed: ${result.watchedCount}`,
         `TMDb candidates: ${result.tmdbRecommendations}`,
         `AI candidates: ${result.aiRecommendations}`,
@@ -72,7 +72,7 @@ function buildRunMessage(result: RunSummary, source: 'manual' | 'scheduled'): st
 }
 
 export async function sendTestNotification(channel: NotificationChannel, overrides?: Record<string, string>): Promise<void> {
-    const message = `Recomendarr test notification\nChannel: ${channel}\nTimestamp: ${new Date().toISOString()}`;
+    const message = `Recommendarr test notification\nChannel: ${channel}\nTimestamp: ${new Date().toISOString()}`;
     const cfg = overrides ? getConfigWithOverrides(overrides).notifications : getConfig().notifications;
 
     if (channel === 'discord') {

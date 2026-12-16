@@ -1,5 +1,5 @@
 // ============================================
-// Shared types for Recomendarr
+// Shared types for Recommendarr
 // ============================================
 
 export type MediaType = 'movie' | 'series';
