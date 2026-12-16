@@ -211,7 +211,6 @@ export async function runRecommendationEngine(
         // Step 2: Get TMDb recommendations
         const allTmdbRecs: Recommendation[] = [];
         const cfg = getConfig();
-        const maxPerItem = Math.ceil(cfg.app.maxRecommendationsPerRun / Math.min(watchHistory.length, 10));
 
         // Filter watch history by media type if filter is set
         let filteredHistory = watchHistory;
@@ -220,6 +219,8 @@ export async function runRecommendationEngine(
             if (filteredHistory.length === 0) filteredHistory = watchHistory; // fallback
             addLog({ level: 'INFO', message: `🔍 Filtered watch history to ${filteredHistory.length} ${filters.mediaType} items`, source: 'engine' });
         }
+
+        const maxPerItem = Math.ceil(cfg.app.maxRecommendationsPerRun / Math.min(filteredHistory.length, 10));
 
         // Smart Sampling: create a diverse mix of highest-rated, rewatched, and recent items
         const scoredHistory = filteredHistory.map(item => {
@@ -350,6 +351,16 @@ export async function runRecommendationEngine(
         const seen = new Set<string>();
         const uniqueRecs: Recommendation[] = [];
 
+        // Cache TMDb title lookups within this run so repeated titles don't re-hit the API
+        const tmdbLookupCache = new Map<string, Awaited<ReturnType<typeof searchTmdb>>>();
+        const lookupTmdb = async (title: string, type: 'movie' | 'tv') => {
+            const cacheKey = `${type}:${title.toLowerCase()}`;
+            if (!tmdbLookupCache.has(cacheKey)) {
+                tmdbLookupCache.set(cacheKey, await searchTmdb(title, type));
+            }
+            return tmdbLookupCache.get(cacheKey) || null;
+        };
+
         for (const rec of allRecs) {
             const key = rec.tmdbId ? `tmdb:${rec.tmdbId}` : `title:${rec.title.toLowerCase()}`;
             if (seen.has(key)) continue;
@@ -358,7 +369,7 @@ export async function runRecommendationEngine(
             // Resolve missing metadata (poster, overview, genres) via TMDb
             if (!rec.posterUrl || !rec.tmdbId || !rec.language || !rec.genres?.length || !rec.overview || !rec.voteAverage) {
                 const type = rec.mediaType === 'movie' ? 'movie' : 'tv';
-                const tmdbResult = await searchTmdb(rec.title, type);
+                const tmdbResult = await lookupTmdb(rec.title, type);
 
                 if (tmdbResult) {
                     rec.tmdbId = tmdbResult.id;

@@ -5,8 +5,8 @@ export async function GET(request: Request) {
     try {
         const { searchParams } = new URL(request.url);
         const level = searchParams.get('level') || undefined;
-        const limit = parseInt(searchParams.get('limit') || '100', 10);
-        const offset = parseInt(searchParams.get('offset') || '0', 10);
+        const limit = parseInt(searchParams.get('limit') || '100', 10) || 100;
+        const offset = parseInt(searchParams.get('offset') || '0', 10) || 0;
 
         const logs = getLogs(level, limit, offset);
         return NextResponse.json({ logs });

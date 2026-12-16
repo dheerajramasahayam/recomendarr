@@ -90,6 +90,8 @@ export function ensureSchedulerWatcher() {
             addLog({ level: 'WARN', message: `Scheduler sync failed: ${(err as Error).message}`, source: 'scheduler' });
         }
     }, 30000);
+    // Don't let the watcher keep the process alive on its own
+    state.watcher.unref();
 }
 
 function computeNextRunFromSchedule(cronSchedule: string): string | null {
