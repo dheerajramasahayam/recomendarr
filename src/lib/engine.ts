@@ -387,20 +387,6 @@ export async function runRecommendationEngine(
                             ? parseInt(tmdbResult.first_air_date.substring(0, 4))
                             : undefined);
                 }
-
-                // If we still don't have a poster and have a tmdbId, try getting details directly
-                if ((!rec.posterUrl || !rec.language) && rec.tmdbId) {
-                    try {
-                        const detailType = rec.mediaType === 'movie' ? 'movie' : 'tv';
-                        const detailResult = await searchTmdb(rec.title, detailType);
-                        if (detailResult?.poster_path) {
-                            rec.posterUrl = `https://image.tmdb.org/t/p/w500${detailResult.poster_path}`;
-                        }
-                        if (detailResult?.original_language && !rec.language) rec.language = detailResult.original_language;
-                        if (detailResult && !rec.overview) rec.overview = detailResult.overview;
-                        if (detailResult && !rec.voteAverage) rec.voteAverage = detailResult.vote_average;
-                    } catch { /* ignore */ }
-                }
             }
 
             // Check if already in Sonarr/Radarr library (using pre-fetched sets)
