@@ -13,7 +13,7 @@
 ## ✨ Features
 
 - **Automated Discovery**: Analyzes your watch history from **Plex**, **Jellyfin**, or **Emby**.
-- **Dual Recommendation Engines**: Uses both **TMDb** for related content and **OpenAI** (or compatible LLMs) for deep, personalized AI recommendations.
+- **Dual Recommendation Engines**: Uses both **TMDb** for related content and **OpenAI**, **Ollama**, or any OpenAI-compatible LLM for deep, personalized AI recommendations.
 - **Seerr Integration**: Approved recommendations are requested through Seerr (Jellyseerr/Overseerr), which routes them into Radarr and Sonarr using its own profiles and folders. Falls back to direct Sonarr/Radarr adds when Seerr isn't configured.
 - **Guided Setup Wizard**: A discovery-first, 6-step onboarding UI with a final review screen to connect all your services in minutes.
 - **UI-Driven Configuration**: No complex `.env` files to manage. Settings are editable from a beautiful web interface and persisted in a lightweight SQLite database.
@@ -136,12 +136,41 @@ On your first visit, you will be greeted by the **Setup Wizard**, which will wal
 2. **Sonarr**: Connect your Sonarr instance for handling TV Series.
 3. **Radarr**: Connect your Radarr instance for handling Movies.
 4. **Seerr**: Connect your Seerr (Jellyseerr/Overseerr) instance so recommendations are requested through it.
-5. **AI Recommender (Optional)**: Provide an OpenAI API key (or compatible local LLM URL) for context-aware, hyper-personalized recommendations.
+5. **AI Recommender (Optional)**: Provide an OpenAI API key, or point to a local LLM such as Ollama (e.g. model `qwen2.5:7b` at `http://localhost:11434/v1`, no API key needed — see [AI Providers](#-ai-providers-openai-ollama-and-other-local-llms)) for context-aware, hyper-personalized recommendations.
 6. **Review**: Confirm the discovered defaults and save the full stack before the first run.
 
 Once setup is complete, settings are permanently saved to the `recommendarr.db` SQLite database inside your Docker volume. 
 
 *If you ever need to change API keys or URLs later, simply click on the **Settings** tab in the app.*
+
+---
+
+## 🤖 AI Providers (OpenAI, Ollama, and other local LLMs)
+
+The AI engine talks to any **OpenAI-compatible** `/v1/chat/completions` endpoint. Configure it under **Settings → AI** (or step 4 of the Setup Wizard):
+
+| Field | OpenAI (cloud) | Ollama (local) |
+|---|---|---|
+| Provider URL | `https://api.openai.com/v1` | `http://localhost:11434/v1` |
+| Model | `gpt-4o` | `qwen2.5:7b` |
+| API key | Your OpenAI key | Leave empty — no key needed |
+
+### Using Ollama locally
+
+1. Install and start Ollama: [ollama.com](https://ollama.com)
+2. Pull a model (this example uses **qwen2.5:7b** — check [ollama.com/library](https://ollama.com/library) for more, and run `ollama list` to see what you already have installed):
+   ```bash
+   ollama pull qwen2.5:7b
+   ```
+3. In Recommendarr, enable **AI recommendations** and set:
+   - **Provider URL**: `http://localhost:11434/v1`
+   - **Model**: `qwen2.5:7b`
+   - **API key**: leave empty
+4. Click **Test connection**, then save.
+
+> **Running Recommendarr in Docker?** `localhost` inside the container is not your host. Use `http://host.docker.internal:11434/v1` as the Provider URL instead, and on Linux add `extra_hosts: ["host.docker.internal:host-gateway"]` to your compose service. Alternatively, put Ollama on the same Docker network and use its service name, e.g. `http://ollama:11434/v1`.
+
+> **Model tips:** larger models give better JSON reasoning but need more RAM/VRAM and respond slower. `qwen2.5:7b` is a good starting point on modest hardware; try `qwen2.5:14b`, `llama3.1:8b`, or `mistral:7b` for different trade-offs. The model name you enter must exactly match a model pulled in Ollama (`ollama list`).
 
 ---
 

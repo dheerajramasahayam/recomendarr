@@ -412,7 +412,7 @@ export function SetupWizard({
                             <>
                                 <button className="btn btn-ghost" onClick={() => setStep(3)}>Back</button>
                                 {form.ai_enabled === 'true' && (
-                                    <button className="btn btn-ghost" onClick={() => testConnection('ai')} disabled={testing || !form.ai_api_key}>
+                                    <button className="btn btn-ghost" onClick={() => testConnection('ai')} disabled={testing || !form.ai_provider_url}>
                                         {testing ? 'Testing...' : testResult === true ? 'Connected' : 'Test connection'}
                                     </button>
                                 )}
@@ -449,6 +449,13 @@ export function SetupWizard({
                                     <input type="password" value={form.ai_api_key} onChange={(event) => update('ai_api_key', event.target.value)} />
                                 </label>
                             </div>
+                        )}
+                        {form.ai_enabled === 'true' && (
+                            <p className="helper-copy">
+                                Local LLM via Ollama? Run <code>ollama pull qwen2.5:7b</code>, set Provider URL to{' '}
+                                <code>http://localhost:11434/v1</code>, Model to <code>qwen2.5:7b</code>, and leave the API key empty.
+                                From Docker use <code>http://host.docker.internal:11434/v1</code>.
+                            </p>
                         )}
                     </SetupDiscoveryStep>
                 )}
