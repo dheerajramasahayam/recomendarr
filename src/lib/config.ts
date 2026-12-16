@@ -5,9 +5,6 @@ import Database from 'better-sqlite3';
 import path from 'path';
 import fs from 'fs';
 
-// Built-in TMDb API key (free tier, read-only)
-const BUILTIN_TMDB_KEY = '5bcf1f5af3514898e446e763914a826b';
-
 // Database path is always from env or default (since DB stores everything else)
 const DB_PATH = process.env.DATABASE_PATH || './data/recommendarr.db';
 
@@ -166,8 +163,12 @@ export function getConfig() {
       qualityProfileId: parseInt(get('radarr_quality_profile_id', 'RADARR_QUALITY_PROFILE_ID', '1'), 10),
       rootFolder: get('radarr_root_folder', 'RADARR_ROOT_FOLDER', '/movies'),
     },
+    seerr: {
+      url: get('seerr_url', 'SEERR_URL', ''),
+      apiKey: get('seerr_api_key', 'SEERR_API_KEY', ''),
+    },
     tmdb: {
-      apiKey: get('tmdb_api_key', 'TMDB_API_KEY', BUILTIN_TMDB_KEY),
+      apiKey: get('tmdb_api_key', 'TMDB_API_KEY', ''),
       baseUrl: 'https://api.themoviedb.org/3',
     },
     ai: {
@@ -229,6 +230,11 @@ export function getConfigWithOverrides(overrides: Record<string, string> = {}): 
       apiKey: withFallback(overrides.radarr_api_key, config.radarr.apiKey),
       qualityProfileId: parseInteger(overrides.radarr_quality_profile_id, config.radarr.qualityProfileId),
       rootFolder: withFallback(overrides.radarr_root_folder, config.radarr.rootFolder),
+    },
+    seerr: {
+      ...config.seerr,
+      url: withFallback(overrides.seerr_url, config.seerr.url),
+      apiKey: withFallback(overrides.seerr_api_key, config.seerr.apiKey),
     },
     ai: {
       ...config.ai,

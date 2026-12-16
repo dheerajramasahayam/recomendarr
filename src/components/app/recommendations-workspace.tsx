@@ -121,7 +121,7 @@ export function RecommendationsWorkspace({
             listTitle: `${filteredRecs.length} titles already moved into your library workflow`,
             emptyIcon: 'Library',
             emptyTitle: 'No added titles yet',
-            emptyDescription: 'Approve a recommendation and it will move here once it is sent to Sonarr or Radarr.',
+            emptyDescription: 'Approve a recommendation and it will move here once it is requested via Seerr or added to Sonarr/Radarr.',
             detailEmpty: {
                 kicker: 'Library Intake',
                 title: 'Select an added title',

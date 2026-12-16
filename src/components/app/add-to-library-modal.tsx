@@ -3,6 +3,7 @@ import type { ArrFolder, ArrProfile } from './models';
 
 interface AddToLibraryModalProps {
     recommendation: Recommendation | null;
+    useSeerr: boolean;
     profiles: ArrProfile[];
     folders: ArrFolder[];
     selectedProfile: number;
@@ -19,6 +20,7 @@ interface AddToLibraryModalProps {
 
 export function AddToLibraryModal({
     recommendation,
+    useSeerr,
     profiles,
     folders,
     selectedProfile,
@@ -40,7 +42,7 @@ export function AddToLibraryModal({
                 <div className="sheet-header">
                     <div>
                         <p className="sheet-eyebrow">Library Action</p>
-                        <h3>Add to {recommendation.mediaType === 'movie' ? 'Radarr' : 'Sonarr'}</h3>
+                        <h3>{useSeerr ? 'Request via Seerr' : `Add to ${recommendation.mediaType === 'movie' ? 'Radarr' : 'Sonarr'}`}</h3>
                     </div>
                     <button className="sheet-close" onClick={() => !submitting && onClose()} aria-label="Close add modal">
                         x
@@ -58,7 +60,9 @@ export function AddToLibraryModal({
                             <h4>{recommendation.title}</h4>
                             <p>{recommendation.mediaType === 'movie' ? 'Movie' : 'Series'}{recommendation.year ? ` · ${recommendation.year}` : ''}</p>
                             <span className="helper-copy">
-                                Choose the default quality profile and storage target before sending this to your library manager.
+                                {useSeerr
+                                    ? 'This will be requested through Seerr, which forwards it to your connected Sonarr/Radarr using its own profiles, folders, and search settings.'
+                                    : 'Choose the default quality profile and storage target before sending this to your library manager.'}
                             </span>
                         </div>
                     </div>
@@ -68,6 +72,10 @@ export function AddToLibraryModal({
                             <span className="spinner spinner-lg" />
                             <p>Loading profiles and folders...</p>
                         </div>
+                    ) : useSeerr ? (
+                        <p className="helper-copy">
+                            Seerr will create the request and route it to {recommendation.mediaType === 'movie' ? 'Radarr' : 'Sonarr'} automatically, using the quality profile and root folder configured inside Seerr.
+                        </p>
                     ) : (
                         <>
                             <label className="sheet-field">
@@ -119,10 +127,10 @@ export function AddToLibraryModal({
                         {submitting ? (
                             <>
                                 <span className="spinner" />
-                                Adding...
+                                {useSeerr ? 'Requesting...' : 'Adding...'}
                             </>
                         ) : (
-                            'Add to library'
+                            useSeerr ? 'Request via Seerr' : 'Add to library'
                         )}
                     </button>
                 </div>

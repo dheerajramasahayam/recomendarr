@@ -28,6 +28,7 @@ export function SetupWizard({
         sonarrRootFolders: [] as Array<{ id: number; path: string; freeSpace: number }>,
         radarrProfiles: [] as Array<{ id: number; name: string }>,
         radarrRootFolders: [] as Array<{ id: number; path: string; freeSpace: number }>,
+        seerrVersion: '',
     });
 
     const update = <K extends keyof SettingsFormData>(key: K, value: SettingsFormData[K]) => {
@@ -67,6 +68,10 @@ export function SetupWizard({
             if (!form.radarr_root_folder && rootFolders.length > 0) {
                 update('radarr_root_folder', rootFolders[0].path);
             }
+        }
+
+        if (service === 'seerr') {
+            setDiscovery((prev) => ({ ...prev, seerrVersion: String(data.version || '') }));
         }
     };
 
@@ -127,6 +132,7 @@ export function SetupWizard({
         { title: 'Media', label: 'Media Server' },
         { title: 'Series', label: 'Sonarr' },
         { title: 'Movies', label: 'Radarr' },
+        { title: 'Requests', label: 'Seerr' },
         { title: 'AI', label: 'AI Blend' },
         { title: 'Review', label: 'Review' },
     ];
@@ -139,6 +145,7 @@ export function SetupWizard({
         radarr: discovery.radarrProfiles.length > 0
             ? `${discovery.radarrProfiles.length} profiles · ${discovery.radarrRootFolders.length} folders`
             : 'Test to discover Radarr defaults',
+        seerr: discovery.seerrVersion ? `Seerr v${discovery.seerrVersion} connected` : 'Test to connect Seerr',
     };
 
     return (
@@ -364,18 +371,52 @@ export function SetupWizard({
                 {step === 3 && (
                     <SetupDiscoveryStep
                         eyebrow="Step 4"
+                        title="Connect Seerr"
+                        description="Recommendations are requested through Seerr (Jellyseerr/Overseerr), which forwards them to your Sonarr and Radarr using its own profiles and folders."
+                        discovery={<p>{discoverySummary.seerr}</p>}
+                        footer={
+                            <>
+                                <button className="btn btn-ghost" onClick={() => setStep(2)}>Back</button>
+                                <button className="btn btn-ghost" onClick={() => testConnection('seerr')} disabled={testing || !form.seerr_url}>
+                                    {testing ? 'Testing...' : testResult === true ? 'Connected' : 'Test connection'}
+                                </button>
+                                <button className="btn btn-primary" onClick={() => { setStep(4); setTestResult(null); }} disabled={!form.seerr_url || !form.seerr_api_key}>
+                                    Continue
+                                </button>
+                            </>
+                        }
+                    >
+                        <div className="settings-grid two">
+                            <label className="field-row">
+                                <span>Seerr URL</span>
+                                <input type="text" value={form.seerr_url} onChange={(event) => update('seerr_url', event.target.value)} placeholder="http://192.168.1.100:5055" />
+                            </label>
+                            <label className="field-row">
+                                <span>API key</span>
+                                <input type="password" value={form.seerr_api_key} onChange={(event) => update('seerr_api_key', event.target.value)} />
+                            </label>
+                        </div>
+                        <p className="helper-copy">
+                            Find the API key in Seerr under Settings → General. Seerr handles quality profiles, root folders, and searching based on its own configuration.
+                        </p>
+                    </SetupDiscoveryStep>
+                )}
+
+                {step === 4 && (
+                    <SetupDiscoveryStep
+                        eyebrow="Step 5"
                         title="Optional AI blend"
                         description="Enable AI-assisted ranking now, or skip it and rely on TMDb until you are ready."
                         discovery={<p>TMDb is already configured for the baseline recommendation flow.</p>}
                         footer={
                             <>
-                                <button className="btn btn-ghost" onClick={() => setStep(2)}>Back</button>
+                                <button className="btn btn-ghost" onClick={() => setStep(3)}>Back</button>
                                 {form.ai_enabled === 'true' && (
-                                    <button className="btn btn-ghost" onClick={() => testConnection('ai')} disabled={testing || !form.ai_api_key}>
+                                    <button className="btn btn-ghost" onClick={() => testConnection('ai')} disabled={testing || !form.ai_provider_url}>
                                         {testing ? 'Testing...' : testResult === true ? 'Connected' : 'Test connection'}
                                     </button>
                                 )}
-                                <button className="btn btn-primary" onClick={() => { setStep(4); setTestResult(null); }}>
+                                <button className="btn btn-primary" onClick={() => { setStep(5); setTestResult(null); }}>
                                     Review setup
                                 </button>
                             </>
@@ -409,10 +450,17 @@ export function SetupWizard({
                                 </label>
                             </div>
                         )}
+                        {form.ai_enabled === 'true' && (
+                            <p className="helper-copy">
+                                Local LLM via Ollama? Run <code>ollama pull qwen2.5:7b</code>, set Provider URL to{' '}
+                                <code>http://localhost:11434/v1</code>, Model to <code>qwen2.5:7b</code>, and leave the API key empty.
+                                From Docker use <code>http://host.docker.internal:11434/v1</code>.
+                            </p>
+                        )}
                     </SetupDiscoveryStep>
                 )}
 
-                {step === 4 && (
+                {step === 5 && (
                     <SetupDiscoveryStep
                         eyebrow="Final step"
                         title="Review before the first run"
@@ -420,7 +468,7 @@ export function SetupWizard({
                         discovery={<p>Everything here will also be editable later from Settings.</p>}
                         footer={
                             <>
-                                <button className="btn btn-ghost" onClick={() => setStep(3)}>Back</button>
+                                <button className="btn btn-ghost" onClick={() => setStep(4)}>Back</button>
                                 <button className="btn btn-primary btn-lg" onClick={finishSetup} disabled={saving}>
                                     {saving ? 'Finishing...' : 'Finish setup'}
                                 </button>
@@ -445,6 +493,12 @@ export function SetupWizard({
                                 <strong>{form.radarr_url || 'Not set'}</strong>
                                 <p>{form.radarr_quality_profile_id ? `Profile ${form.radarr_quality_profile_id}` : 'No profile chosen yet'}</p>
                                 <small>{form.radarr_root_folder || 'No root folder selected'}</small>
+                            </div>
+                            <div className="review-card">
+                                <span>Seerr</span>
+                                <strong>{form.seerr_url || 'Not set'}</strong>
+                                <p>{discovery.seerrVersion ? `Seerr v${discovery.seerrVersion}` : 'Recommendations route through Seerr'}</p>
+                                <small>Seerr forwards requests to Sonarr and Radarr</small>
                             </div>
                             <div className="review-card">
                                 <span>AI blend</span>

@@ -11,7 +11,9 @@ function getClient(override?: AppConfig['ai']): OpenAI {
     const config = getConfig();
     const ai = override || config.ai;
     return new OpenAI({
-        apiKey: ai.apiKey,
+        // Local providers (Ollama, LM Studio, ...) don't require an API key.
+        // The OpenAI SDK rejects an empty key, so fall back to a placeholder.
+        apiKey: ai.apiKey || 'ollama',
         baseURL: ai.providerUrl,
     });
 }
@@ -55,7 +57,7 @@ IMPORTANT: Return ONLY the JSON array, no other text or explanation.`;
 
 export async function generateTasteProfile(watchHistory: WatchedItem[]): Promise<TasteProfile | null> {
     const config = getConfig();
-    if (!config.ai.enabled || !config.ai.apiKey) return null;
+    if (!config.ai.enabled) return null;
     const client = getClient();
     
     // Pass top 40 for more robust psychological analysis
@@ -81,8 +83,8 @@ export async function generateTasteProfile(watchHistory: WatchedItem[]): Promise
         
         let content = response.choices[0]?.message?.content?.trim();
         if (!content) return null;
-        if (content.startsWith('\`\`\`')) { // handle markdown
-            content = content.replace(/^\`\`\`(?:json)?\n?/, '').replace(/\n?\`\`\`$/, '');
+        if (content.startsWith('```')) {
+            content = content.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '');
         }
         
         const parsed = JSON.parse(content) as TasteProfile;
@@ -111,8 +113,8 @@ export async function getAiRecommendations(
     feedbackProfile?: FeedbackProfile
 ): Promise<Recommendation[]> {
     const config = getConfig();
-    if (!config.ai.enabled || !config.ai.apiKey) {
-        addLog({ level: 'INFO', message: 'AI recommendations disabled or no API key configured', source: 'ai' });
+    if (!config.ai.enabled) {
+        addLog({ level: 'INFO', message: 'AI recommendations disabled', source: 'ai' });
         return [];
     }
 
@@ -249,7 +251,7 @@ ${filterInstructions ? 'Follow the filter constraints strictly.' : 'Recommend a 
 export async function testAiConnection(override?: AppConfig['ai']): Promise<boolean> {
     const config = getConfig();
     const ai = override || config.ai;
-    if (!ai.enabled || !ai.apiKey) return false;
+    if (!ai.enabled) return false;
     try {
         const client = getClient(ai);
         await client.chat.completions.create({
