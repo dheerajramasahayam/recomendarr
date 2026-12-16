@@ -42,6 +42,8 @@ export interface SettingsFormData {
     radarr_api_key: string;
     radarr_quality_profile_id: string;
     radarr_root_folder: string;
+    seerr_url: string;
+    seerr_api_key: string;
     ai_enabled: string;
     ai_provider_url: string;
     ai_api_key: string;
@@ -162,7 +164,7 @@ export const EMPTY_DASHBOARD_SUMMARY: DashboardSummary = {
 
 export const SETTINGS_TABS: Array<{ id: SettingsTabId; label: string; hint: string }> = [
     { id: 'media', label: 'Media Server', hint: 'Watch history source and user selection' },
-    { id: 'arr', label: 'Arr Apps', hint: 'Sonarr and Radarr defaults' },
+    { id: 'arr', label: 'Arr Apps', hint: 'Sonarr, Radarr, and Seerr routing' },
     { id: 'ai', label: 'AI', hint: 'Provider and ranking behavior' },
     { id: 'automation', label: 'Automation', hint: 'Scheduler, cadence, and auto-add rules' },
     { id: 'notifications', label: 'Notifications', hint: 'Discord and Telegram delivery' },
@@ -199,6 +201,8 @@ export const DEFAULT_SETTINGS_FORM: SettingsFormData = {
     radarr_api_key: '',
     radarr_quality_profile_id: '',
     radarr_root_folder: '',
+    seerr_url: '',
+    seerr_api_key: '',
     ai_enabled: 'false',
     ai_provider_url: 'https://api.openai.com/v1',
     ai_api_key: '',

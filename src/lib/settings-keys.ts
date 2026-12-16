@@ -5,6 +5,7 @@ export const SECRET_SETTINGS_KEYS: ReadonlySet<string> = new Set([
     'plex_token',
     'sonarr_api_key',
     'radarr_api_key',
+    'seerr_api_key',
     'ai_api_key',
     'tmdb_api_key',
     'discord_webhook_url',

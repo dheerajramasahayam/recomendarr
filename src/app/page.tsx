@@ -53,6 +53,7 @@ export default function Home() {
 function HomeContent() {
     const [page, setPage] = useState<Page>('dashboard');
     const [setupComplete, setSetupComplete] = useState<boolean | null>(null);
+    const [seerrConfigured, setSeerrConfigured] = useState(false);
     const [setupStep, setSetupStep] = useState(0);
     const [recs, setRecs] = useState<Recommendation[]>([]);
     const [pendingPreviewRecs, setPendingPreviewRecs] = useState<Recommendation[]>([]);
@@ -211,7 +212,10 @@ function HomeContent() {
     useEffect(() => {
         fetch('/api/settings')
             .then((response) => response.json())
-            .then((data) => setSetupComplete(data.setupComplete ?? false))
+            .then((data) => {
+                setSetupComplete(data.setupComplete ?? false);
+                setSeerrConfigured(Boolean(data.config?.seerr?.configured));
+            })
             .catch(() => setSetupComplete(false));
     }, []);
 
@@ -316,13 +320,20 @@ function HomeContent() {
 
     const openAddModal = async (recommendation: Recommendation) => {
         setModalRec(recommendation);
-        setModalLoading(true);
         setArrProfiles([]);
         setArrFolders([]);
         setSelectedProfile(0);
         setSelectedFolder('');
         setSearchForContent(true);
 
+        // When Seerr is configured, requests route through it and quality
+        // profile / root folder are managed inside Seerr — nothing to fetch.
+        if (seerrConfigured) {
+            setModalLoading(false);
+            return;
+        }
+
+        setModalLoading(true);
         try {
             const response = await fetch(`/api/arr-options?type=${recommendation.mediaType}`);
             const data = await response.json();
@@ -621,6 +632,7 @@ function HomeContent() {
 
             <AddToLibraryModal
                 recommendation={modalRec}
+                useSeerr={seerrConfigured}
                 profiles={arrProfiles}
                 folders={arrFolders}
                 selectedProfile={selectedProfile}

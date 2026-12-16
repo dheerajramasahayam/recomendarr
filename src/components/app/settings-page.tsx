@@ -69,6 +69,7 @@ export function SettingsPage({
                     media_server_api_key: Boolean(data.config?.mediaServer?.hasApiKey),
                     sonarr_api_key: Boolean(data.config?.sonarr?.hasApiKey),
                     radarr_api_key: Boolean(data.config?.radarr?.hasApiKey),
+                    seerr_api_key: Boolean(data.config?.seerr?.hasApiKey),
                     ai_api_key: Boolean(data.config?.ai?.hasApiKey),
                     tmdb_api_key: Boolean(data.config?.tmdb?.hasApiKey),
                     discord_webhook_url: Boolean(data.config?.notifications?.hasDiscordWebhook),
@@ -218,6 +219,7 @@ export function SettingsPage({
     const mediaStatus = serviceHealth(connResults.mediaServer, Boolean(formData.media_server_url && (formData.media_server_api_key || secretFlags.media_server_api_key)));
     const sonarrStatus = serviceHealth(connResults.sonarr, Boolean(formData.sonarr_url && (formData.sonarr_api_key || secretFlags.sonarr_api_key)));
     const radarrStatus = serviceHealth(connResults.radarr, Boolean(formData.radarr_url && (formData.radarr_api_key || secretFlags.radarr_api_key)));
+    const seerrStatus = serviceHealth(connResults.seerr, Boolean(formData.seerr_url && (formData.seerr_api_key || secretFlags.seerr_api_key)));
     const aiStatus = serviceHealth(connResults.ai, Boolean(formData.ai_enabled === 'true' && formData.ai_provider_url));
 
     return (
@@ -485,6 +487,40 @@ export function SettingsPage({
                                 </select>
                             </label>
                         )}
+                    </section>
+
+                    <section className="settings-card">
+                        <div className="section-heading">
+                            <div>
+                                <p className="section-kicker">Request Routing</p>
+                                <h3>Seerr</h3>
+                            </div>
+                            <div className="section-health-row">
+                                <HealthBadge label={seerrStatus.label} status={seerrStatus.status} />
+                                <button className="btn btn-ghost btn-sm" onClick={() => handleTest('seerr')} disabled={connResults.seerr?.testing}>
+                                    {connResults.seerr?.testing ? 'Testing...' : 'Test connection'}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="settings-grid two">
+                            <label className="field-row">
+                                <span>Seerr URL</span>
+                                <input type="text" value={formData.seerr_url} onChange={(event) => updateField('seerr_url', event.target.value)} placeholder="http://192.168.1.100:5055" />
+                            </label>
+                            <label className="field-row">
+                                <span>API key</span>
+                                <input
+                                    type="password"
+                                    value={formData.seerr_api_key}
+                                    onChange={(event) => updateField('seerr_api_key', event.target.value)}
+                                    placeholder={secretFlags.seerr_api_key ? 'Configured — leave blank to keep' : ''}
+                                />
+                            </label>
+                        </div>
+                        <p className="helper-copy">
+                            Approved recommendations are requested through Seerr (Jellyseerr/Overseerr), which forwards them to Sonarr and Radarr using its own quality profiles and root folders. If Seerr is not configured, Recommendarr adds titles to Sonarr/Radarr directly.
+                        </p>
                     </section>
                 </div>
             )}

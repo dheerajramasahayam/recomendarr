@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createMediaServerConnector } from '@/lib/media-server';
 import { testSonarrConnection, getSonarrQualityProfiles, getSonarrRootFolders } from '@/lib/sonarr';
 import { testRadarrConnection, getRadarrQualityProfiles, getRadarrRootFolders } from '@/lib/radarr';
+import { testSeerrConnection, getSeerrVersion } from '@/lib/seerr';
 import { testAiConnection } from '@/lib/ai-recommender';
 import { getConfigWithOverrides } from '@/lib/config';
 import { sendTestNotification } from '@/lib/notifications';
@@ -47,6 +48,12 @@ export async function POST(request: Request) {
                     } catch { /* ignore */ }
                 }
                 return NextResponse.json({ success: connected, profiles, rootFolders });
+            }
+
+            case 'seerr': {
+                const connected = await testSeerrConnection(config.seerr);
+                const version = connected ? await getSeerrVersion(config.seerr) : null;
+                return NextResponse.json({ success: connected, version });
             }
 
             case 'ai': {

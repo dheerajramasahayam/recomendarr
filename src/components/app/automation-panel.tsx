@@ -147,7 +147,7 @@ export function AutomationPanel({
                 <label className="toggle-card">
                     <div>
                         <strong>Auto-add approved recommendations</strong>
-                        <p>Send newly generated recommendations straight into Sonarr/Radarr without manual triage.</p>
+                        <p>Send newly generated recommendations straight to Seerr (or Sonarr/Radarr directly if Seerr is not configured) without manual triage.</p>
                     </div>
                     <input
                         type="checkbox"

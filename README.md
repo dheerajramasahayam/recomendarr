@@ -7,15 +7,15 @@
 <h1 align="center">Recommendarr</h1>
 
 <p align="center">
-  A self-hosted, AI-powered media recommendation engine that analyzes your watch history and automatically adds personalized movie and TV show recommendations directly to <b>Radarr</b> and <b>Sonarr</b>. 
+  A self-hosted, AI-powered media recommendation engine that analyzes your watch history and automatically requests personalized movie and TV show recommendations through <b>Seerr</b> (Jellyseerr/Overseerr), which forwards them to <b>Radarr</b> and <b>Sonarr</b>. 
 </p>
 
 ## ✨ Features
 
 - **Automated Discovery**: Analyzes your watch history from **Plex**, **Jellyfin**, or **Emby**.
 - **Dual Recommendation Engines**: Uses both **TMDb** for related content and **OpenAI**, **Ollama**, or any OpenAI-compatible LLM for deep, personalized AI recommendations.
-- **Direct Integration**: Adds approved media straight into Radarr and Sonarr—no Jellyseerr or Overseerr required.
-- **Guided Setup Wizard**: A discovery-first, 5-step onboarding UI with a final review screen to connect all your services in minutes.
+- **Seerr Integration**: Approved recommendations are requested through Seerr (Jellyseerr/Overseerr), which routes them into Radarr and Sonarr using its own profiles and folders. Falls back to direct Sonarr/Radarr adds when Seerr isn't configured.
+- **Guided Setup Wizard**: A discovery-first, 6-step onboarding UI with a final review screen to connect all your services in minutes.
 - **UI-Driven Configuration**: No complex `.env` files to manage. Settings are editable from a beautiful web interface and persisted in a lightweight SQLite database.
 
 ---
@@ -130,13 +130,14 @@ npm run dev
 No matter which deployment method you choose, open your browser and navigate to:
 **[http://localhost:3000](http://localhost:3000)**
 
-On your first visit, you will be greeted by the **Setup Wizard**, which will walk you through setting up your ecosystem in 5 easy steps:
+On your first visit, you will be greeted by the **Setup Wizard**, which will walk you through setting up your ecosystem in 6 easy steps:
 
 1. **Media Server**: Connect Plex, Jellyfin, or Emby to allow Recommendarr to read your Watch History.
 2. **Sonarr**: Connect your Sonarr instance for handling TV Series.
 3. **Radarr**: Connect your Radarr instance for handling Movies.
-4. **AI Recommender (Optional)**: Provide an OpenAI API key, or point to a local LLM such as Ollama (e.g. model `qwen2.5:7b` at `http://localhost:11434/v1`, no API key needed — see [AI Providers](#-ai-providers-openai-ollama-and-other-local-llms)) for context-aware, hyper-personalized recommendations.
-5. **Review**: Confirm the discovered defaults and save the full stack before the first run.
+4. **Seerr**: Connect your Seerr (Jellyseerr/Overseerr) instance so recommendations are requested through it.
+5. **AI Recommender (Optional)**: Provide an OpenAI API key, or point to a local LLM such as Ollama (e.g. model `qwen2.5:7b` at `http://localhost:11434/v1`, no API key needed — see [AI Providers](#-ai-providers-openai-ollama-and-other-local-llms)) for context-aware, hyper-personalized recommendations.
+6. **Review**: Confirm the discovered defaults and save the full stack before the first run.
 
 Once setup is complete, settings are permanently saved to the `recommendarr.db` SQLite database inside your Docker volume. 
 

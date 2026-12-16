@@ -3,6 +3,7 @@ import { getRecommendationsForItem, getTmdbExternalIds, searchTmdb, discoverByFi
 import { getAiRecommendations, generateTasteProfile, TasteProfile } from './ai-recommender';
 import { addMovieToRadarr, getAllRadarrMovies } from './radarr';
 import { addSeriesToSonarr, getAllSonarrSeries } from './sonarr';
+import { isSeerrConfigured, getAllSeerrRequestedTmdbIds, requestMovieOnSeerr, requestSeriesOnSeerr } from './seerr';
 import { addRecommendation, addLog, getFeedbackProfile, getRecommendations, updateRecommendationStatus } from './database';
 import { getConfig } from './config';
 import { notifyRunResult } from './notifications';
@@ -24,6 +25,7 @@ interface LibrarySets {
     radarrTitles: Set<string>;
     sonarrTvdbIds: Set<number>;
     sonarrTitles: Set<string>;
+    seerrTmdbIds: Set<number>;
     watchedTitles: Set<string>;
 }
 
@@ -158,6 +160,7 @@ export async function runRecommendationEngine(
             radarrTitles: new Set<string>(),
             sonarrTvdbIds: new Set<number>(),
             sonarrTitles: new Set<string>(),
+            seerrTmdbIds: new Set<number>(),
             watchedTitles: new Set<string>(),
         };
 
@@ -181,6 +184,16 @@ export async function runRecommendationEngine(
             addLog({ level: 'INFO', message: `📚 Loaded ${sonarrSeries.length} series from Sonarr library`, source: 'engine' });
         } catch (err) {
             addLog({ level: 'WARN', message: `Could not load Sonarr library: ${(err as Error).message}`, source: 'engine' });
+        }
+
+        try {
+            if (isSeerrConfigured()) {
+                const seerrIds = await getAllSeerrRequestedTmdbIds();
+                for (const id of seerrIds) library.seerrTmdbIds.add(id);
+                addLog({ level: 'INFO', message: `📚 Loaded ${seerrIds.size} existing requests from Seerr`, source: 'engine' });
+            }
+        } catch (err) {
+            addLog({ level: 'WARN', message: `Could not load Seerr requests: ${(err as Error).message}`, source: 'engine' });
         }
 
         // Step 1: Fetch watch history
@@ -427,6 +440,11 @@ export async function runRecommendationEngine(
                 }
             }
 
+            // Also skip if already requested through Seerr
+            if (rec.tmdbId && library.seerrTmdbIds.has(rec.tmdbId)) {
+                alreadyExists = true;
+            }
+
             // Also skip if title matches something already watched
             if (library.watchedTitles.has(titleLower)) {
                 alreadyExists = true;
@@ -487,9 +505,18 @@ export async function runRecommendationEngine(
         // Step 5: Auto-add if configured
         const schedulerCfg = getConfig().scheduler;
         if (schedulerCfg.autoAdd) {
+            const useSeerr = isSeerrConfigured();
             for (const rec of uniqueRecs) {
                 try {
-                    if (rec.mediaType === 'movie' && rec.tmdbId) {
+                    if (useSeerr && rec.tmdbId) {
+                        const res = rec.mediaType === 'movie'
+                            ? await requestMovieOnSeerr(rec.tmdbId, rec.title)
+                            : await requestSeriesOnSeerr(rec.tmdbId, rec.title);
+                        if (res.success) {
+                            updateRecommendationStatus(rec.id!, 'added');
+                            result.addedToArr++;
+                        }
+                    } else if (rec.mediaType === 'movie' && rec.tmdbId) {
                         const res = await addMovieToRadarr(rec.tmdbId);
                         if (res.success) {
                             updateRecommendationStatus(rec.id!, 'added');
@@ -506,7 +533,11 @@ export async function runRecommendationEngine(
                     result.errors.push(`Add error for "${rec.title}": ${(err as Error).message}`);
                 }
             }
-            addLog({ level: 'INFO', message: `📥 Auto-added ${result.addedToArr} items to Sonarr/Radarr`, source: 'engine' });
+            addLog({
+                level: 'INFO',
+                message: `📥 Auto-added ${result.addedToArr} items via ${useSeerr ? 'Seerr' : 'Sonarr/Radarr'}`,
+                source: 'engine',
+            });
         }
 
         addLog({
@@ -545,8 +576,19 @@ export async function approveAndAdd(
     const rec = recs.find((r) => r.id === recommendationId);
     if (!rec) return { success: false, message: 'Recommendation not found' };
 
+    const useSeerr = isSeerrConfigured();
+
     try {
         if (rec.mediaType === 'movie') {
+            // Preferred path: request through Seerr, which forwards to Radarr
+            if (useSeerr && rec.tmdbId) {
+                const result = await requestMovieOnSeerr(rec.tmdbId, rec.title);
+                if (result.success) {
+                    updateRecommendationStatus(recommendationId, 'added');
+                }
+                return result;
+            }
+
             // Use title-based Radarr lookup to verify correct movie
             const { lookupMovieByTerm } = await import('./radarr');
             const searchResults = await lookupMovieByTerm(rec.title);
@@ -611,6 +653,15 @@ export async function approveAndAdd(
             }
             return { success: false, message: `Could not find "${rec.title}" in Radarr lookup` };
         } else if (rec.mediaType === 'series') {
+            // Preferred path: request through Seerr, which forwards to Sonarr
+            if (useSeerr && rec.tmdbId) {
+                const result = await requestSeriesOnSeerr(rec.tmdbId, rec.title);
+                if (result.success) {
+                    updateRecommendationStatus(recommendationId, 'added');
+                }
+                return result;
+            }
+
             // Use title-based Sonarr lookup (more reliable than TMDb's TVDb IDs)
             const { lookupSeriesByTerm } = await import('./sonarr');
             const searchResults = await lookupSeriesByTerm(rec.title);

@@ -163,6 +163,10 @@ export function getConfig() {
       qualityProfileId: parseInt(get('radarr_quality_profile_id', 'RADARR_QUALITY_PROFILE_ID', '1'), 10),
       rootFolder: get('radarr_root_folder', 'RADARR_ROOT_FOLDER', '/movies'),
     },
+    seerr: {
+      url: get('seerr_url', 'SEERR_URL', ''),
+      apiKey: get('seerr_api_key', 'SEERR_API_KEY', ''),
+    },
     tmdb: {
       apiKey: get('tmdb_api_key', 'TMDB_API_KEY', ''),
       baseUrl: 'https://api.themoviedb.org/3',
@@ -226,6 +230,11 @@ export function getConfigWithOverrides(overrides: Record<string, string> = {}): 
       apiKey: withFallback(overrides.radarr_api_key, config.radarr.apiKey),
       qualityProfileId: parseInteger(overrides.radarr_quality_profile_id, config.radarr.qualityProfileId),
       rootFolder: withFallback(overrides.radarr_root_folder, config.radarr.rootFolder),
+    },
+    seerr: {
+      ...config.seerr,
+      url: withFallback(overrides.seerr_url, config.seerr.url),
+      apiKey: withFallback(overrides.seerr_api_key, config.seerr.apiKey),
     },
     ai: {
       ...config.ai,
