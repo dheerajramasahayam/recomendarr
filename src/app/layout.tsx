@@ -13,7 +13,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Recomendarr — AI-Powered Media Recommendations",
+  title: "Recommendarr — AI-Powered Media Recommendations",
   description: "Smart media recommendations powered by AI, TMDb, Sonarr & Radarr. Get personalized movie and TV show suggestions based on your watch history.",
 };
 

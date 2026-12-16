@@ -6,29 +6,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- SEO Meta Tags -->
-  <title>Recomendarr | AI-Powered Media Recommendation Engine</title>
+  <title>Recommendarr | AI-Powered Media Recommendation Engine</title>
   <meta name="description"
     content="A self-hosted, AI-powered media recommendation engine that analyzes your watch history and automatically adds personalized movie and TV show recommendations directly to Radarr and Sonarr.">
   <meta name="keywords"
-    content="Recomendarr, AI, media, Plex, Jellyfin, Emby, Sonarr, Radarr, self-hosted, Docker, automation, movies, TV shows, TMDb, OpenAI, GPT-4, recommendations">
+    content="Recommendarr, AI, media, Plex, Jellyfin, Emby, Sonarr, Radarr, self-hosted, Docker, automation, movies, TV shows, TMDb, OpenAI, GPT-4, recommendations">
   <meta name="author" content="dheerajr00">
-  <link rel="canonical" href="https://dheerajramasahayam.github.io/recomendarr/">
+  <link rel="canonical" href="https://panic3564.github.io/recommendarr/">
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://dheerajramasahayam.github.io/recomendarr/">
-  <meta property="og:title" content="Recomendarr | AI Media Discovery Engine">
+  <meta property="og:url" content="https://panic3564.github.io/recommendarr/">
+  <meta property="og:title" content="Recommendarr | AI Media Discovery Engine">
   <meta property="og:description"
     content="Self-hosted AI that automates tailored media recommendations directly into Radarr and Sonarr.">
-  <meta property="og:image" content="https://dheerajramasahayam.github.io/recomendarr/dashboard.png">
+  <meta property="og:image" content="https://panic3564.github.io/recommendarr/dashboard.png">
 
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image">
-  <meta property="twitter:url" content="https://dheerajramasahayam.github.io/recomendarr/">
-  <meta property="twitter:title" content="Recomendarr | AI Media Discovery Engine">
+  <meta property="twitter:url" content="https://panic3564.github.io/recommendarr/">
+  <meta property="twitter:title" content="Recommendarr | AI Media Discovery Engine">
   <meta property="twitter:description"
     content="Self-hosted AI that automates tailored media recommendations directly into Radarr and Sonarr.">
-  <meta property="twitter:image" content="https://dheerajramasahayam.github.io/recomendarr/dashboard.png">
+  <meta property="twitter:image" content="https://panic3564.github.io/recommendarr/dashboard.png">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -174,7 +174,7 @@
             class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-blue-500 flex items-center justify-center text-white font-display font-bold text-xl shadow-lg shadow-brand-500/30">
             R
           </div>
-          <span class="font-display font-bold text-xl tracking-wide text-white">Recomendarr</span>
+          <span class="font-display font-bold text-xl tracking-wide text-white">Recommendarr</span>
         </div>
         <div class="hidden md:block">
           <div class="ml-10 flex items-baseline space-x-8">
@@ -184,7 +184,7 @@
               class="text-gray-300 hover:text-white hover:text-brand-400 transition-colors px-3 py-2 rounded-md text-sm font-medium">Screenshots</a>
             <a href="#install"
               class="text-gray-300 hover:text-white hover:text-brand-400 transition-colors px-3 py-2 rounded-md text-sm font-medium">Installation</a>
-            <a href="https://github.com/dheerajramasahayam/recomendarr" target="_blank"
+            <a href="https://github.com/panic3564/recommendarr" target="_blank"
               class="bg-white/10 hover:bg-white/20 border border-white/10 text-white px-5 py-2.5 rounded-full text-sm font-medium transition-all flex items-center gap-2">
               <i class="fab fa-github text-lg"></i> GitHub
             </a>
@@ -251,9 +251,9 @@
         <div class="w-3 h-3 rounded-full bg-red-500"></div>
         <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
         <div class="w-3 h-3 rounded-full bg-green-500"></div>
-        <div class="ml-4 text-xs font-mono text-gray-500">recomendarr.local</div>
+        <div class="ml-4 text-xs font-mono text-gray-500">recommendarr.local</div>
       </div>
-      <img src="recomendarr_demo_v3_0_1.webp" alt="Recomendarr Interactive Demo"
+      <img src="recommendarr_demo_v3_0_1.webp" alt="Recommendarr Interactive Demo"
         class="w-full object-cover group-hover:scale-[1.01] transition-transform duration-700" />
     </div>
   </div>
@@ -263,7 +263,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-16">
         <h2 class="text-3xl md:text-5xl font-display font-bold mb-4">Why use <span
-            class="gradient-text">Recomendarr?</span></h2>
+            class="gradient-text">Recommendarr?</span></h2>
         <p class="text-gray-400 max-w-2xl mx-auto">Stop digging through endless lists. Let your actual viewing habits
           drive automated content discovery.</p>
       </div>
@@ -497,17 +497,17 @@
                 title="Copy"><i class="far fa-copy"></i></button>
             </div>
             <pre class="text-gray-300"><span class="text-pink-400">services:</span>
-  <span class="text-blue-400">recomendarr:</span>
-    <span class="text-pink-400">image:</span> <span class="text-green-400">dheerajr00/recomendarr:latest</span>
-    <span class="text-pink-400">container_name:</span> <span class="text-green-400">recomendarr</span>
+  <span class="text-blue-400">recommendarr:</span>
+    <span class="text-pink-400">image:</span> <span class="text-green-400">ghcr.io/panic3564/recommendarr:latest</span>
+    <span class="text-pink-400">container_name:</span> <span class="text-green-400">recommendarr</span>
     <span class="text-pink-400">ports:</span>
       - <span class="text-yellow-300">"3000:3000"</span>
     <span class="text-pink-400">volumes:</span>
-      - <span class="text-green-400">recomendarr-data:/app/data</span>
+      - <span class="text-green-400">recommendarr-data:/app/data</span>
     <span class="text-pink-400">restart:</span> <span class="text-green-400">unless-stopped</span>
 
 <span class="text-pink-400">volumes:</span>
-  <span class="text-blue-400">recomendarr-data:</span></pre>
+  <span class="text-blue-400">recommendarr-data:</span></pre>
           </div>
 
           <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
@@ -534,11 +534,11 @@
         <h3 class="text-lg font-bold mb-3">Prefer standard Docker run?</h3>
         <div class="code-block p-4 font-mono text-sm overflow-x-auto">
           <pre class="text-gray-300"><span class="text-blue-400">docker</span> run -d \
-  --name recomendarr \
+  --name recommendarr \
   -p 3000:3000 \
-  -v recomendarr-data:/app/data \
+  -v recommendarr-data:/app/data \
   --restart unless-stopped \
-  dheerajr00/recomendarr:latest</pre>
+  ghcr.io/panic3564/recommendarr:latest</pre>
         </div>
       </div>
 
@@ -552,7 +552,7 @@
         <div
           class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-400 to-blue-500 flex items-center justify-center text-white font-display font-bold shadow-lg">
           R</div>
-        <span class="font-display font-bold text-lg text-white">Recomendarr</span>
+        <span class="font-display font-bold text-lg text-white">Recommendarr</span>
       </div>
 
       <p class="text-gray-500 text-sm">
@@ -561,10 +561,10 @@
       </p>
 
       <div class="flex gap-4">
-        <a href="https://hub.docker.com/r/dheerajr00/recomendarr" target="_blank"
+        <a href="https://ghcr.io/panic3564/recommendarr" target="_blank"
           class="text-gray-400 hover:text-white transition-colors" title="Docker Hub"><i
             class="fab fa-docker text-2xl"></i></a>
-        <a href="https://github.com/dheerajramasahayam/recomendarr" target="_blank"
+        <a href="https://github.com/panic3564/recommendarr" target="_blank"
           class="text-gray-400 hover:text-white transition-colors" title="GitHub"><i
             class="fab fa-github text-2xl"></i></a>
       </div>

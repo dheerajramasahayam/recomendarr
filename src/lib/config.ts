@@ -9,7 +9,7 @@ import fs from 'fs';
 const BUILTIN_TMDB_KEY = '5bcf1f5af3514898e446e763914a826b';
 
 // Database path is always from env or default (since DB stores everything else)
-const DB_PATH = process.env.DATABASE_PATH || './data/recomendarr.db';
+const DB_PATH = process.env.DATABASE_PATH || './data/recommendarr.db';
 
 // Cached settings from DB
 let settingsCache: Record<string, string> | null = null;

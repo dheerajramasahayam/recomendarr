@@ -4,7 +4,7 @@
   <img src="https://img.shields.io/badge/Docker-2CA5E0?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
 </div>
 
-<h1 align="center">Recomendarr</h1>
+<h1 align="center">Recommendarr</h1>
 
 <p align="center">
   A self-hosted, AI-powered media recommendation engine that analyzes your watch history and automatically adds personalized movie and TV show recommendations directly to <b>Radarr</b> and <b>Sonarr</b>. 
@@ -23,7 +23,7 @@
 ## � App Preview
 
 <p align="center">
-  <img src="docs/recomendarr_demo_v3_0_1.webp" alt="Recomendarr Demo" width="100%">
+  <img src="docs/recommendarr_demo_v3_0_1.webp" alt="Recommendarr Demo" width="100%">
 </p>
 
 <details>
@@ -50,7 +50,7 @@
 
 ### 📺 Supported Media Servers
 
-Recomendarr supports **Plex**, **Jellyfin**, and **Emby** out of the box. Choose your server during setup — the wizard dynamically adapts fields and instructions for each.
+Recommendarr supports **Plex**, **Jellyfin**, and **Emby** out of the box. Choose your server during setup — the wizard dynamically adapts fields and instructions for each.
 
 <table>
 <tr>
@@ -69,24 +69,24 @@ Recomendarr supports **Plex**, **Jellyfin**, and **Emby** out of the box. Choose
 
 ## �🚀 Getting Started
 
-Recomendarr is designed to be ridiculously easy to spin up, primarily via Docker. All configuration and API keys are handled entirely through the Web UI during the initial Setup Wizard.
+Recommendarr is designed to be ridiculously easy to spin up, primarily via Docker. All configuration and API keys are handled entirely through the Web UI during the initial Setup Wizard.
 
 ### Option 1: Docker Compose (Recommended)
 
 1. Create a `docker-compose.yml` file:
 ```yaml
 services:
-  recomendarr:
-    image: dheerajr00/recomendarr:3
-    container_name: recomendarr
+  recommendarr:
+    image: ghcr.io/panic3564/recommendarr:latest
+    container_name: recommendarr
     ports:
       - "3000:3000"
     volumes:
-      - recomendarr-data:/app/data
+      - recommendarr-data:/app/data
     restart: unless-stopped
 
 volumes:
-  recomendarr-data:
+  recommendarr-data:
 ```
 
 2. Start the container:
@@ -99,11 +99,11 @@ docker-compose up -d
 If you prefer to run the container directly without Compose:
 ```bash
 docker run -d \
-  --name recomendarr \
+  --name recommendarr \
   -p 3000:3000 \
-  -v recomendarr-data:/app/data \
+  -v recommendarr-data:/app/data \
   --restart unless-stopped \
-  dheerajr00/recomendarr:3
+  ghcr.io/panic3564/recommendarr:latest
 ```
 
 ### Option 3: Local Node.js Development
@@ -111,8 +111,8 @@ If you want to run from source or contribute to development:
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/dheerajramasahayam/recomendarr.git
-cd recomendarr
+git clone https://github.com/panic3564/recommendarr.git
+cd recommendarr
 ```
 2. Install dependencies:
 ```bash
@@ -132,13 +132,13 @@ No matter which deployment method you choose, open your browser and navigate to:
 
 On your first visit, you will be greeted by the **Setup Wizard**, which will walk you through setting up your ecosystem in 5 easy steps:
 
-1. **Media Server**: Connect Plex, Jellyfin, or Emby to allow Recomendarr to read your Watch History.
+1. **Media Server**: Connect Plex, Jellyfin, or Emby to allow Recommendarr to read your Watch History.
 2. **Sonarr**: Connect your Sonarr instance for handling TV Series.
 3. **Radarr**: Connect your Radarr instance for handling Movies.
 4. **AI Recommender (Optional)**: Provide an OpenAI API key (or compatible local LLM URL) for context-aware, hyper-personalized recommendations.
 5. **Review**: Confirm the discovered defaults and save the full stack before the first run.
 
-Once setup is complete, settings are permanently saved to the `recomendarr.db` SQLite database inside your Docker volume. 
+Once setup is complete, settings are permanently saved to the `recommendarr.db` SQLite database inside your Docker volume. 
 
 *If you ever need to change API keys or URLs later, simply click on the **Settings** tab in the app.*
 
@@ -150,4 +150,4 @@ Once setup is complete, settings are permanently saved to the `recomendarr.db` S
 - [Docker](https://www.docker.com/) (Standalone Next.js output)
 
 ## 🤝 Contribution
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/dheerajramasahayam/recomendarr/issues).
+Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/panic3564/recommendarr/issues).

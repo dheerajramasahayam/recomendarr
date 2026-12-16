@@ -145,7 +145,7 @@ export function SetupWizard({
         <div className="setup-wizard refined">
             <div className="setup-container wide">
                 <div className="setup-header">
-                    <div className="setup-logo">Recomendarr</div>
+                    <div className="setup-logo">Recommendarr</div>
                     <h1>Connect the stack once</h1>
                     <p>Discovery-first setup fills defaults as you go, then lets you review everything before the first run.</p>
                 </div>
@@ -416,7 +416,7 @@ export function SetupWizard({
                     <SetupDiscoveryStep
                         eyebrow="Final step"
                         title="Review before the first run"
-                        description="Confirm the discovered defaults and service wiring before Recomendarr saves the stack."
+                        description="Confirm the discovered defaults and service wiring before Recommendarr saves the stack."
                         discovery={<p>Everything here will also be editable later from Settings.</p>}
                         footer={
                             <>

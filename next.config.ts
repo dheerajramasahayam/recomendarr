@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   serverExternalPackages: ['better-sqlite3'],
   outputFileTracingExcludes: {
-    '*': ['data/recomendarr.db-shm', 'data/recomendarr.db-wal'],
+    '*': ['data/recommendarr.db-shm', 'data/recommendarr.db-wal'],
   },
   turbopack: {
     root: process.cwd(),

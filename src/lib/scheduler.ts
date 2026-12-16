@@ -19,18 +19,18 @@ export interface SchedulerSnapshot {
 
 function getSchedulerState(): SchedulerState {
     const globalState = globalThis as typeof globalThis & {
-        __recomendarrScheduler?: SchedulerState;
+        __recommendarrScheduler?: SchedulerState;
     };
 
-    if (!globalState.__recomendarrScheduler) {
-        globalState.__recomendarrScheduler = {
+    if (!globalState.__recommendarrScheduler) {
+        globalState.__recommendarrScheduler = {
             task: null,
             signature: null,
             watcher: null,
         };
     }
 
-    return globalState.__recomendarrScheduler;
+    return globalState.__recommendarrScheduler;
 }
 
 function stopTask(task: ScheduledTask | null) {
