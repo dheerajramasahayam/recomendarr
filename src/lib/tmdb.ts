@@ -7,8 +7,14 @@ import type { Recommendation, WatchedItem } from './types';
 // TMDb Service
 // ============================================
 
+let missingKeyWarned = false;
+
 function getTmdbClient() {
     const config = getConfig();
+    if (!config.tmdb.apiKey && !missingKeyWarned) {
+        missingKeyWarned = true;
+        addLog({ level: 'WARN', message: 'TMDB_API_KEY is not configured — TMDb requests will fail until a key is set in Settings', source: 'tmdb' });
+    }
     return axios.create({
         baseURL: config.tmdb.baseUrl,
         params: { api_key: config.tmdb.apiKey },

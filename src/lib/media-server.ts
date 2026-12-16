@@ -151,7 +151,9 @@ class PlexConnector implements MediaServerConnector {
                         genres: item.Genre?.map((g: { tag: string }) => g.tag) || [],
                         lastPlayedDate: item.lastViewedAt ? new Date(item.lastViewedAt * 1000).toISOString() : undefined,
                         overview: item.summary,
-                        posterUrl: item.thumb ? `${this.cfg.url}${item.thumb}?X-Plex-Token=${this.cfg.plexToken || this.cfg.apiKey}` : undefined,
+                        // Route through the server-side proxy so the Plex token
+                        // never leaves the server (not stored in the DB or sent to the browser)
+                        posterUrl: item.thumb ? `/api/media-image?path=${encodeURIComponent(item.thumb)}` : undefined,
                     });
                 }
             } catch (err) {
