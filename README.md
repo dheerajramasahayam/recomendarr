@@ -144,6 +144,27 @@ Once setup is complete, settings are permanently saved to the `recommendarr.db` 
 
 ---
 
+## 🔑 TMDb API Key (Required)
+
+Recommendarr uses [TMDb](https://www.themoviedb.org/) for all movie/series metadata, posters, similar-title discovery, and keyword/creator search. A free TMDb API key is required — get one at [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) (free tier, read-only).
+
+Provide the key in either of these ways:
+
+1. **Web UI (recommended)**: Open **Settings → Media Server** and paste the key into the **TMDb API key** field, then click **Test connection** to verify it. Leave the field blank to keep the existing key.
+2. **Environment variable**: Set `TMDB_API_KEY` on the container, e.g. in `docker-compose.yml`:
+   ```yaml
+   services:
+     recommendarr:
+       image: ghcr.io/panic3564/recommendarr:latest
+       environment:
+         - TMDB_API_KEY=your_tmdb_api_key_here
+       # ...rest of your compose config
+   ```
+
+If both are set, the value saved in the Web UI takes precedence over the environment variable. Without a key, engine runs will log a warning and all TMDb-powered discovery will fail until one is configured.
+
+---
+
 ## 🏗 Built With
 - [Next.js](https://nextjs.org/) (App Router & Server Actions)
 - [Better-SQLite3](https://github.com/WiseLibs/better-sqlite3) (Zero-config embedded DB)
