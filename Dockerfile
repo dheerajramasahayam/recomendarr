@@ -7,11 +7,11 @@ RUN apk update && apk upgrade --no-cache && \
 
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci --fetch-timeout=600000 --fetch-retries=5
+# Cache mount is shared across platform builds, so arm64 reuses amd64's downloaded tarballs.
+# better-sqlite3 v12 ships linuxmusl prebuilds for both arches; prebuild-install picks the
+# correct one per platform and falls back to a source build only if no prebuild matches.
+RUN --mount=type=cache,target=/root/.npm npm ci --fetch-timeout=600000 --fetch-retries=5
 COPY . .
-
-# Force rebuild better-sqlite3 for the target architecture BEFORE Next.js bundles it
-RUN npm rebuild better-sqlite3 --build-from-source
 
 RUN npm run build
 
