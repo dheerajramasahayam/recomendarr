@@ -81,8 +81,8 @@ export async function generateTasteProfile(watchHistory: WatchedItem[]): Promise
         
         let content = response.choices[0]?.message?.content?.trim();
         if (!content) return null;
-        if (content.startsWith('\`\`\`')) { // handle markdown
-            content = content.replace(/^\`\`\`(?:json)?\n?/, '').replace(/\n?\`\`\`$/, '');
+        if (content.startsWith('```')) {
+            content = content.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '');
         }
         
         const parsed = JSON.parse(content) as TasteProfile;
