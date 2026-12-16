@@ -25,7 +25,7 @@ class JellyfinConnector implements MediaServerConnector {
         this.client = axios.create({
             baseURL: cfg.url,
             headers: {
-                'X-Emby-Token': cfg.apiKey,
+                'Authorization': `MediaBrowser Token="${cfg.apiKey}"`,
                 'Content-Type': 'application/json',
             },
         });
@@ -176,7 +176,7 @@ class EmbyConnector implements MediaServerConnector {
         this.client = axios.create({
             baseURL: cfg.url,
             headers: {
-                'X-Emby-Token': cfg.apiKey,
+                'Authorization': `MediaBrowser Token="${cfg.apiKey}"`,
                 'Content-Type': 'application/json',
             },
         });
