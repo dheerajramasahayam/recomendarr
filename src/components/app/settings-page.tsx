@@ -6,6 +6,7 @@ import { HealthBadge } from './health-badge';
 import { NotificationPanel } from './notification-panel';
 import type { ConnectionResult, DashboardSummary, SettingsFormData, SettingsTabId } from './models';
 import { DEFAULT_SETTINGS_FORM, SETTINGS_TABS } from './models';
+import { SECRET_SETTINGS_KEYS } from '@/lib/settings-keys';
 import { buildFeedbackImpactSummary, getFeedbackReasonBreakdown, getSchedulePreset } from './utils';
 
 interface SettingsPageProps {
@@ -36,6 +37,7 @@ export function SettingsPage({
     const [schedulePreset, setSchedulePreset] = useState(getSchedulePreset(DEFAULT_SETTINGS_FORM.cron_schedule));
     const [savedNextRun, setSavedNextRun] = useState<string | null>(dashboardSummary.automation.nextRun);
     const [schedulerPreview, setSchedulerPreview] = useState<{ nextRun: string | null; valid: boolean } | null>(null);
+    const [secretFlags, setSecretFlags] = useState<Record<string, boolean>>({});
     const [discovery, setDiscovery] = useState({
         mediaUsers: [] as Array<{ id: string; name: string }>,
         sonarrProfiles: [] as Array<{ id: number; name: string }>,
@@ -63,6 +65,15 @@ export function SettingsPage({
                 setFormData(merged);
                 setSavedSnapshot(JSON.stringify(merged));
                 setSchedulePreset(getSchedulePreset(merged.cron_schedule));
+                setSecretFlags({
+                    media_server_api_key: Boolean(data.config?.mediaServer?.hasApiKey),
+                    sonarr_api_key: Boolean(data.config?.sonarr?.hasApiKey),
+                    radarr_api_key: Boolean(data.config?.radarr?.hasApiKey),
+                    ai_api_key: Boolean(data.config?.ai?.hasApiKey),
+                    tmdb_api_key: Boolean(data.config?.tmdb?.hasApiKey),
+                    discord_webhook_url: Boolean(data.config?.notifications?.hasDiscordWebhook),
+                    telegram_bot_token: Boolean(data.config?.notifications?.hasTelegramBotToken),
+                });
                 setSavedNextRun(data.config?.scheduler?.nextRun || dashboardSummary.automation.nextRun || null);
                 setLoaded(true);
             })
@@ -142,7 +153,12 @@ export function SettingsPage({
     };
 
     const handleTest = async (service: string) => {
-        const data = await onTest(service, formData as unknown as Record<string, string>);
+        // Secret fields are blank when unchanged — omit them so the server
+        // falls back to the stored values
+        const payload = Object.fromEntries(
+            Object.entries(formData).filter(([key, value]) => !(SECRET_SETTINGS_KEYS.has(key) && value === ''))
+        ) as Record<string, string>;
+        const data = await onTest(service, payload);
         if (data?.success) {
             toast('Connection successful', 'success');
             handleDiscovery(service, data);
@@ -199,10 +215,10 @@ export function SettingsPage({
     const radarrProfiles = discovery.radarrProfiles.length > 0 ? discovery.radarrProfiles : (connResults.radarr?.data?.profiles || []);
     const radarrRootFolders = discovery.radarrRootFolders.length > 0 ? discovery.radarrRootFolders : (connResults.radarr?.data?.rootFolders || []);
 
-    const mediaStatus = serviceHealth(connResults.mediaServer, Boolean(formData.media_server_url && formData.media_server_api_key));
-    const sonarrStatus = serviceHealth(connResults.sonarr, Boolean(formData.sonarr_url && formData.sonarr_api_key));
-    const radarrStatus = serviceHealth(connResults.radarr, Boolean(formData.radarr_url && formData.radarr_api_key));
-    const aiStatus = serviceHealth(connResults.ai, Boolean(formData.ai_enabled === 'true' && formData.ai_provider_url && formData.ai_api_key));
+    const mediaStatus = serviceHealth(connResults.mediaServer, Boolean(formData.media_server_url && (formData.media_server_api_key || secretFlags.media_server_api_key)));
+    const sonarrStatus = serviceHealth(connResults.sonarr, Boolean(formData.sonarr_url && (formData.sonarr_api_key || secretFlags.sonarr_api_key)));
+    const radarrStatus = serviceHealth(connResults.radarr, Boolean(formData.radarr_url && (formData.radarr_api_key || secretFlags.radarr_api_key)));
+    const aiStatus = serviceHealth(connResults.ai, Boolean(formData.ai_enabled === 'true' && formData.ai_provider_url && (formData.ai_api_key || secretFlags.ai_api_key)));
 
     return (
         <div className="page-stack settings-page">
@@ -326,6 +342,37 @@ export function SettingsPage({
                                 </select>
                             </label>
                         )}
+                    </section>
+
+                    <section className="settings-card">
+                        <div className="section-heading">
+                            <div>
+                                <p className="section-kicker">Metadata Provider</p>
+                                <h3>TMDb API key</h3>
+                            </div>
+                            <div className="section-health-row">
+                                <HealthBadge
+                                    label={connResults.tmdb?.testing ? 'Testing' : connResults.tmdb?.success ? 'Connected' : (formData.tmdb_api_key || secretFlags.tmdb_api_key) ? 'Configured' : 'Needs config'}
+                                    status={connResults.tmdb?.testing ? 'warning' : connResults.tmdb?.success ? 'healthy' : (formData.tmdb_api_key || secretFlags.tmdb_api_key) ? 'neutral' : 'warning'}
+                                />
+                                <button className="btn btn-ghost btn-sm" onClick={() => handleTest('tmdb')} disabled={connResults.tmdb?.testing}>
+                                    {connResults.tmdb?.testing ? 'Testing...' : 'Test connection'}
+                                </button>
+                            </div>
+                        </div>
+
+                        <label className="field-row">
+                            <span>API key</span>
+                            <input
+                                type="password"
+                                value={formData.tmdb_api_key}
+                                onChange={(event) => updateField('tmdb_api_key', event.target.value)}
+                                placeholder={secretFlags.tmdb_api_key ? 'Configured — leave blank to keep' : 'Paste your TMDb API key (or set TMDB_API_KEY)'}
+                            />
+                        </label>
+                        <p className="helper-copy">
+                            Used for all movie/series metadata, posters, and discovery. Get a free key at themoviedb.org. The TMDB_API_KEY environment variable also works.
+                        </p>
                     </section>
                 </div>
             )}

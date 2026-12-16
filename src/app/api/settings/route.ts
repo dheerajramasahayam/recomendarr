@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAllSavedSettings, saveSettings, isSetupComplete, getConfig } from '@/lib/config';
 import { getSchedulerSnapshot, syncRecommendationScheduler } from '@/lib/scheduler';
+import { SECRET_SETTINGS_KEYS } from '@/lib/settings-keys';
 import cron from 'node-cron';
 
 // GET /api/settings — returns current config and setup status
@@ -10,6 +11,12 @@ export async function GET() {
         const savedSettings = getAllSavedSettings();
         const setupComplete = isSetupComplete();
         const schedulerSnapshot = getSchedulerSnapshot();
+
+        // Never send secret values to the browser — only whether they are set
+        const redactedRaw: Record<string, string> = {};
+        for (const [key, value] of Object.entries(savedSettings)) {
+            redactedRaw[key] = SECRET_SETTINGS_KEYS.has(key) ? '' : value;
+        }
 
         return NextResponse.json({
             setupComplete,
@@ -37,6 +44,9 @@ export async function GET() {
                     hasApiKey: !!config.ai.apiKey,
                     model: config.ai.model,
                 },
+                tmdb: {
+                    hasApiKey: !!config.tmdb.apiKey,
+                },
                 scheduler: {
                     enabled: config.scheduler.enabled,
                     cronSchedule: config.scheduler.cronSchedule,
@@ -55,7 +65,7 @@ export async function GET() {
                     notifyOnErrors: config.notifications.notifyOnErrors,
                 },
             },
-            raw: savedSettings,
+            raw: redactedRaw,
         });
     } catch (err) {
         return NextResponse.json({ error: (err as Error).message }, { status: 500 });
@@ -76,6 +86,14 @@ export async function PUT(request: NextRequest) {
         for (const [key, value] of Object.entries(settings)) {
             if (value !== undefined && value !== null) {
                 normalized[key] = String(value);
+            }
+        }
+
+        // The UI never receives secret values, so an empty secret means
+        // "keep the existing one" rather than "clear it"
+        for (const key of SECRET_SETTINGS_KEYS) {
+            if (normalized[key] === '') {
+                delete normalized[key];
             }
         }
 

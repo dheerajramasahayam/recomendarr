@@ -5,9 +5,6 @@ import Database from 'better-sqlite3';
 import path from 'path';
 import fs from 'fs';
 
-// Built-in TMDb API key (free tier, read-only)
-const BUILTIN_TMDB_KEY = '5bcf1f5af3514898e446e763914a826b';
-
 // Database path is always from env or default (since DB stores everything else)
 const DB_PATH = process.env.DATABASE_PATH || './data/recommendarr.db';
 
@@ -167,7 +164,7 @@ export function getConfig() {
       rootFolder: get('radarr_root_folder', 'RADARR_ROOT_FOLDER', '/movies'),
     },
     tmdb: {
-      apiKey: get('tmdb_api_key', 'TMDB_API_KEY', BUILTIN_TMDB_KEY),
+      apiKey: get('tmdb_api_key', 'TMDB_API_KEY', ''),
       baseUrl: 'https://api.themoviedb.org/3',
     },
     ai: {
