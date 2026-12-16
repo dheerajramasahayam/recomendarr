@@ -33,6 +33,7 @@ export interface SettingsFormData {
     media_server_url: string;
     media_server_api_key: string;
     media_server_user_id: string;
+    tmdb_api_key: string;
     sonarr_url: string;
     sonarr_api_key: string;
     sonarr_quality_profile_id: string;
@@ -189,6 +190,7 @@ export const DEFAULT_SETTINGS_FORM: SettingsFormData = {
     media_server_url: '',
     media_server_api_key: '',
     media_server_user_id: '',
+    tmdb_api_key: '',
     sonarr_url: '',
     sonarr_api_key: '',
     sonarr_quality_profile_id: '',

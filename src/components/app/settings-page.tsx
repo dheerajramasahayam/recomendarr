@@ -70,6 +70,7 @@ export function SettingsPage({
                     sonarr_api_key: Boolean(data.config?.sonarr?.hasApiKey),
                     radarr_api_key: Boolean(data.config?.radarr?.hasApiKey),
                     ai_api_key: Boolean(data.config?.ai?.hasApiKey),
+                    tmdb_api_key: Boolean(data.config?.tmdb?.hasApiKey),
                     discord_webhook_url: Boolean(data.config?.notifications?.hasDiscordWebhook),
                     telegram_bot_token: Boolean(data.config?.notifications?.hasTelegramBotToken),
                 });
@@ -341,6 +342,37 @@ export function SettingsPage({
                                 </select>
                             </label>
                         )}
+                    </section>
+
+                    <section className="settings-card">
+                        <div className="section-heading">
+                            <div>
+                                <p className="section-kicker">Metadata Provider</p>
+                                <h3>TMDb API key</h3>
+                            </div>
+                            <div className="section-health-row">
+                                <HealthBadge
+                                    label={connResults.tmdb?.testing ? 'Testing' : connResults.tmdb?.success ? 'Connected' : (formData.tmdb_api_key || secretFlags.tmdb_api_key) ? 'Configured' : 'Needs config'}
+                                    status={connResults.tmdb?.testing ? 'warning' : connResults.tmdb?.success ? 'healthy' : (formData.tmdb_api_key || secretFlags.tmdb_api_key) ? 'neutral' : 'warning'}
+                                />
+                                <button className="btn btn-ghost btn-sm" onClick={() => handleTest('tmdb')} disabled={connResults.tmdb?.testing}>
+                                    {connResults.tmdb?.testing ? 'Testing...' : 'Test connection'}
+                                </button>
+                            </div>
+                        </div>
+
+                        <label className="field-row">
+                            <span>API key</span>
+                            <input
+                                type="password"
+                                value={formData.tmdb_api_key}
+                                onChange={(event) => updateField('tmdb_api_key', event.target.value)}
+                                placeholder={secretFlags.tmdb_api_key ? 'Configured — leave blank to keep' : 'Paste your TMDb API key (or set TMDB_API_KEY)'}
+                            />
+                        </label>
+                        <p className="helper-copy">
+                            Used for all movie/series metadata, posters, and discovery. Get a free key at themoviedb.org. The TMDB_API_KEY environment variable also works.
+                        </p>
                     </section>
                 </div>
             )}

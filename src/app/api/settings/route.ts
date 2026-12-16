@@ -44,6 +44,9 @@ export async function GET() {
                     hasApiKey: !!config.ai.apiKey,
                     model: config.ai.model,
                 },
+                tmdb: {
+                    hasApiKey: !!config.tmdb.apiKey,
+                },
                 scheduler: {
                     enabled: config.scheduler.enabled,
                     cronSchedule: config.scheduler.cronSchedule,
