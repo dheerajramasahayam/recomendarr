@@ -218,7 +218,7 @@ export function SettingsPage({
     const mediaStatus = serviceHealth(connResults.mediaServer, Boolean(formData.media_server_url && (formData.media_server_api_key || secretFlags.media_server_api_key)));
     const sonarrStatus = serviceHealth(connResults.sonarr, Boolean(formData.sonarr_url && (formData.sonarr_api_key || secretFlags.sonarr_api_key)));
     const radarrStatus = serviceHealth(connResults.radarr, Boolean(formData.radarr_url && (formData.radarr_api_key || secretFlags.radarr_api_key)));
-    const aiStatus = serviceHealth(connResults.ai, Boolean(formData.ai_enabled === 'true' && formData.ai_provider_url && (formData.ai_api_key || secretFlags.ai_api_key)));
+    const aiStatus = serviceHealth(connResults.ai, Boolean(formData.ai_enabled === 'true' && formData.ai_provider_url));
 
     return (
         <div className="page-stack settings-page">
@@ -532,6 +532,14 @@ export function SettingsPage({
                                     <input type="password" value={formData.ai_api_key} onChange={(event) => updateField('ai_api_key', event.target.value)} />
                                 </label>
                             </div>
+                        )}
+                        {formData.ai_enabled === 'true' && (
+                            <p className="helper-copy">
+                                Any OpenAI-compatible endpoint works here. Local LLM via Ollama: run{' '}
+                                <code>ollama pull qwen2.5:7b</code>, set Provider URL to <code>http://localhost:11434/v1</code>{' '}
+                                (from Docker: <code>http://host.docker.internal:11434/v1</code>), Model to <code>qwen2.5:7b</code>,
+                                and leave the API key empty. List installed models with <code>ollama list</code>.
+                            </p>
                         )}
                     </section>
                 </div>
